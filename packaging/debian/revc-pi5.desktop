@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=GTA Vice City
+Comment=GTA Vice City for Raspberry Pi 5
+Exec=revc-pi5
+Icon=revc-pi5
+Terminal=false
+Type=Application
+Categories=Game;

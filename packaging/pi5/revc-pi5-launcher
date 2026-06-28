@@ -1,0 +1,62 @@
+#!/bin/bash
+# Launcher for reVC on Raspberry Pi 5 — prompts for game path on first run.
+set -euo pipefail
+
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/revc"
+CONFIG_FILE="$CONFIG_DIR/gamepath"
+BINARY="/usr/lib/revc-pi5/reVC"
+GAMEFILES="/usr/lib/revc-pi5/gamefiles"
+
+valid_gamepath() {
+	[ -d "$1" ] || return 1
+	[ -f "$1/gta-vc.exe" ] || [ -d "$1/models" -a -d "$1/data" ]
+}
+
+pick_gamepath() {
+	local picked=""
+	if command -v zenity >/dev/null 2>&1 && [ -n "${DISPLAY:-}" -o -n "${WAYLAND_DISPLAY:-}" ]; then
+		picked="$(zenity --file-selection --directory --title="Select GTA Vice City folder" 2>/dev/null || true)"
+	fi
+	if [ -z "$picked" ]; then
+		echo "GTA Vice City game files are required (you must own a legal copy)."
+		printf "Enter path to your GTA VC installation: "
+		read -r picked
+	fi
+	picked="${picked/#\~/$HOME}"
+	if ! valid_gamepath "$picked"; then
+		if command -v zenity >/dev/null 2>&1; then
+			zenity --error --text="Invalid GTA Vice City folder.\nNeed gta-vc.exe or models/ + data/ subdirectories." 2>/dev/null || \
+				echo "Invalid GTA Vice City folder." >&2
+		else
+			echo "Invalid GTA Vice City folder." >&2
+		fi
+		exit 1
+	fi
+	mkdir -p "$CONFIG_DIR"
+	printf '%s\n' "$picked" > "$CONFIG_DIR/gamepath"
+	printf '%s\n' "$picked"
+}
+
+GAMEPATH=""
+if [ -f "$CONFIG_FILE" ]; then
+	GAMEPATH="$(cat "$CONFIG_FILE")"
+fi
+if ! valid_gamepath "$GAMEPATH"; then
+	GAMEPATH="$(pick_gamepath)"
+fi
+
+# Copy shipped overrides into game dir if missing
+if [ -d "$GAMEFILES" ]; then
+	for item in "$GAMEFILES"/*; do
+		[ -e "$item" ] || continue
+		base="$(basename "$item")"
+		if [ ! -e "$GAMEPATH/$base" ]; then
+			cp -a "$item" "$GAMEPATH/"
+		fi
+	done
+fi
+
+cd "$GAMEPATH"
+exec "$BINARY" "$@"

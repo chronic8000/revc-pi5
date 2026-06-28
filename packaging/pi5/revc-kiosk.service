@@ -1,0 +1,24 @@
+[Unit]
+Description=GTA Vice City native kiosk (Cage + reVC)
+After=systemd-user-sessions.service seatd.service
+Conflicts=win11-kiosk.service getty@tty1.service
+
+[Service]
+User=chronic
+Group=video
+SupplementaryGroups=render input
+Environment=XDG_RUNTIME_DIR=/run/user/1000
+Environment=WLR_DRM_DEVICES=/dev/dri/card1
+Environment=WLR_RENDERER=gbm
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+TTYPath=/dev/tty1
+StandardInput=tty
+StandardOutput=journal
+StandardError=journal
+PAMName=login
+ExecStart=/usr/bin/cage -s -- /home/chronic/launch_revc_kiosk.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+Package: revc-pi5
+Version: 1.0-1
+Section: games
+Priority: optional
+Architecture: arm64
+Maintainer: Chronic8000
+Depends: libglfw3, libopenal1, libmpg123-0, libsndfile1, libgl1, libwayland-client0, libxkbcommon0, zenity
+Description: Optimized GTA Vice City (reVC) for Raspberry Pi 5
+ Ported and optimized with 16KB page support and VideoCore VII specific shaders.
+ Requires owned GTA Vice City PC game assets (configured on first launch).
